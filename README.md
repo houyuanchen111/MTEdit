@@ -14,12 +14,12 @@
   <strong><a href="#">Project Page</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://arxiv.org/abs/2610.23751">arXiv</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://openreview.net/forum?id=qd37WgGvOq">OpenReview</a></strong> &nbsp; · &nbsp;
-  <strong><a href="https://huggingface.co/datasets/houyuanchen/MTEdit">Hugging Face</a></strong>
+  <strong><a href="https://huggingface.co/datasets/houyuanchen/MTEdit">Hugging Face Dataset</a></strong>
 </p>
 
 ## News
 
-**2026-12-25** &nbsp; · &nbsp; We released the **[MTEdit Step-wise Sub-bench](#mtedit-step-wise-sub-bench)** and its **[evaluation code](mtedit.py)**. Each of the 100 starting images comes with eight edits in both Detailed and Short form. The [evaluation guide](#evaluate-your-model) covers all 800 edits, including the [judge prompts and scoring rules](#scoring).
+**2026-12-25** &nbsp; · &nbsp; We released the **[MTEdit Step-wise Sub-bench](https://huggingface.co/datasets/houyuanchen/MTEdit/viewer/step_wise/test)** and its **[evaluation code](mtedit.py)**. Each of the 100 starting images comes with eight edits in both Detailed and Short form. The [evaluation guide](#evaluate-your-model) covers all 800 edits, including the [judge prompts and scoring rules](#scoring).
 
 ## Overview
 
@@ -28,6 +28,8 @@ An editor can follow every new request and still lose details from earlier turns
 We used this approach to build **MTEdit**, a dataset of 500,000 trajectories spanning 2.69 million edits, and trained **Qwen-Image-MTEdit** on these sequences. The [paper](https://arxiv.org/abs/2610.23751) introduces **MTEdit-Bench** for both step-wise edits and requests that depend on earlier turns. This release covers the step-wise task.
 
 ## MTEdit Step-wise Sub-bench
+
+[Preview all 100 cases](https://huggingface.co/datasets/houyuanchen/MTEdit/viewer/step_wise/test) · [Download images and prompts](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/benchmark/step_wise)
 
 **Can an editor change the kitten’s fur on turn eight and keep the teal collar from turn one?**
 
