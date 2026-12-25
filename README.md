@@ -14,12 +14,12 @@
   <strong><a href="#">Project Page</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://arxiv.org/abs/2610.23751">arXiv</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://openreview.net/forum?id=qd37WgGvOq">OpenReview</a></strong> &nbsp; · &nbsp;
-  <strong><a href="#">Hugging Face</a></strong>
+  <strong><a href="https://huggingface.co/datasets/houyuanchen/MTEdit">Hugging Face</a></strong>
 </p>
 
 ## News
 
-**2026-12-25** &nbsp; · &nbsp; We released the **[Step-wise split of MTEdit-Bench](#mtedit-bench-step-wise)** and its **[evaluation code](mtedit.py)**. The split contains 100 starting images with eight instructions each. The [evaluation guide](#evaluate-your-model) covers all 800 edits, including the [judge prompts and scoring rules](#scoring).
+**2026-12-25** &nbsp; · &nbsp; We released the **[MTEdit Step-wise Sub-bench](#mtedit-step-wise-sub-bench)** and its **[evaluation code](mtedit.py)**. Each of the 100 starting images comes with eight edits in both Detailed and Short form. The [evaluation guide](#evaluate-your-model) covers all 800 edits, including the [judge prompts and scoring rules](#scoring).
 
 ## Overview
 
@@ -27,7 +27,7 @@ An editor can follow every new request and still lose details from earlier turns
 
 We used this approach to build **MTEdit**, a dataset of 500,000 trajectories spanning 2.69 million edits, and trained **Qwen-Image-MTEdit** on these sequences. The [paper](https://arxiv.org/abs/2610.23751) introduces **MTEdit-Bench** for both step-wise edits and requests that depend on earlier turns. This release covers the step-wise task.
 
-## MTEdit-Bench Step-wise
+## MTEdit Step-wise Sub-bench
 
 **Can an editor change the kitten’s fur on turn eight and keep the teal collar from turn one?**
 
@@ -60,9 +60,9 @@ Case `case-011`. Captions summarize the original instructions. Open any image fo
 
 ### Evaluate with an AI agent
 
-Give your coding agent the [evaluation instructions](AGENTS.md) and the paths to your data and predictions. You can paste this request after replacing the two paths.
+Give your coding agent the [evaluation instructions](AGENTS.md) and the path to your predictions. You can paste this request after replacing the prediction path.
 
-> Read AGENTS.md and evaluate my predictions at `predictions/my-model` on MTEdit-Bench Step-wise v1.1. The dataset root is `../hf`. Validate all 800 predictions. Run MAE, DRS and Pixel locally on one GPU. Use Qwen3.5-Plus for IF and CC if I have authorized the judge endpoint. Check one case before running the full split. Return the scores, coverage, settings and report path.
+> Read AGENTS.md and evaluate my predictions at `predictions/my-model` on the MTEdit Step-wise Sub-bench using Detailed prompts. Use `--hf-repo houyuanchen/MTEdit`. Validate all 800 predictions. Run MAE, DRS and Pixel locally on one GPU. Use Qwen3.5-Plus for IF and CC if I have authorized the judge endpoint. Check one case before running the full split. Return the scores, coverage, settings and report path.
 
 To generate predictions, give the agent your editor command or model entry point and a fresh output directory. The [adapter example](example_editor.py) shows how the runner passes each image and instruction.
 
@@ -70,7 +70,7 @@ To generate predictions, give the agent your editor command or model entry point
 
 Run the following commands from the repository root with Python 3.10 or later.
 
-**Try one eight-turn case.** Place the Step-wise v1.1 data in `../hf/step_wise/` with `metadata.jsonl` and the 100 JPEGs side by side. Each record contains a starting image and eight English instructions. [uv](https://docs.astral.sh/uv/) installs the script dependencies automatically.
+**Try one eight-turn case.** The runner uses `../hf/benchmark/step_wise/` if present. Otherwise it downloads only the [Step-wise files](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/benchmark/step_wise) from Hugging Face. Each record contains a starting image and two sets of eight English instructions. [uv](https://docs.astral.sh/uv/) installs the script dependencies automatically.
 
 ```bash
 uv run mtedit.py eval --editor example_editor.py --outputs predictions/demo --limit 1 --check
@@ -81,23 +81,30 @@ Expect `Validated 8 predictions`. The [example editor](example_editor.py) copies
 <details>
 <summary>Use pip, change the data location or verify a download</summary>
 
-Install once with `python -m pip install -r requirements.txt` and replace `uv run` with `python` in the examples. Point `--data` to the folder containing `step_wise/`.
+Install once with `python -m pip install -r requirements.txt` and replace `uv run` with `python` in the examples. Point `--data` to the folder containing `benchmark/step_wise/`.
 
 ```bash
 python mtedit.py verify --data ../hf
 ```
 
-The runner checks the manifest and all 100 seed hashes even for a one-case run. If verification fails, check for Git LFS pointers or a modified metadata file. If you host a copy on Hugging Face, use `--hf-repo OWNER/DATASET` in place of `--data` to download the `step_wise/` directory.
+The runner checks the manifest and all 100 seed hashes even for a one-case run. If verification fails, check for Git LFS pointers or a modified metadata file. Use `--hf-repo houyuanchen/MTEdit` in place of `--data ../hf` to explicitly select the published dataset.
 
 </details>
 
 ## Evaluate your model
 
-Start each case from its seed image and reset the editor’s history. Give the editor one instruction at a time, in order. Feed its output into the next turn and keep future instructions hidden. Record the dataset version, editor checkpoint, history policy and judge settings with your results.
+Start each case from its seed image and reset the editor’s history. Give the editor one instruction at a time, in order. Feed its output into the next turn and keep future instructions hidden. Record the prompt variant, editor checkpoint, history policy and judge settings with your results.
+
+**Detailed is the default.** The editor receives `instructions`. For Short, use `--variant short` to select `short_instructions`. IF and CC always use the original Short prompts. Keep the two runs in separate directories and pass the matching variant when scoring existing outputs.
+
+```bash
+uv run mtedit.py eval --editor ./my_editor.py --outputs predictions/my-model/detailed --check
+uv run mtedit.py eval --editor ./my_editor.py --variant short --outputs predictions/my-model/short --check
+```
 
 ### 1. Check existing predictions or run an editor
 
-Seed files run from `case-000.jpg` to `case-099.jpg`. Use the exact `id` from `step_wise/metadata.jsonl` as each directory name. Number outputs from **1 through 8**. The seed stays in the dataset.
+Seed files run from `case-000.jpg` to `case-099.jpg`. Use the exact `id` from `benchmark/step_wise/metadata.jsonl` as each directory name. Number outputs from **1 through 8**. The seed stays in the dataset.
 
 ```text
 predictions/my-model/

@@ -32,7 +32,8 @@ class MetricTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             case = dict(
-                id="case-000", seed=base / "seed.png", instructions=["test"] * 8
+                id="case-000", seed=base / "seed.png",
+                instructions=["detailed"] * 8, short_instructions=["short"] * 8,
             )
             folder = base / case["id"]
             folder.mkdir()
@@ -40,7 +41,7 @@ class MetricTests(unittest.TestCase):
             for i in range(8):
                 (folder / f"{i + 1}.png").write_bytes(case["seed"].read_bytes())
             args = Namespace(
-                outputs=base, editor=None, models=base, check=False, command="eval"
+                outputs=base, editor=None, models=base, check=False, command="eval", variant="detailed"
             )
 
             def stub(runs, root, work, metrics):
@@ -78,6 +79,9 @@ class MetricTests(unittest.TestCase):
                     dest = base if mode == "mae" else base / ".mtedit" / mtedit.PROTOCOL
                     data = json.loads((dest / f"{prefix}-1.json").read_text())
                     self.assertEqual(data["pairs"], 8)
+                    self.assertEqual(data["variant"], "detailed")
+                    for i, call in enumerate(judge.call_args_list):
+                        self.assertEqual(call.args[2], ["short"] * (i // 2 + 1))
                     for key, label in [
                         ("drs", "DRS"),
                         ("pixel", "Pixel"),

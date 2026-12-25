@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["Pillow>=10", "numpy>=1.23", "huggingface-hub>=0.25"]
 # ///
-"""MTEdit Step-wise. Run without arguments to replay the leaderboard."""
+"""MTEdit Step-wise Sub-bench. Run without arguments to replay the leaderboard."""
 
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ def leaderboard() -> str:
 
 
 def mae_leaderboard() -> str:
-    """Compare the v1.1 runs on complete cases shared by every method."""
+    """Compare archived MAE runs on complete cases shared by every method."""
     models = json.loads((ROOT / "mae.json").read_text())
     ids = list(json.loads((ROOT / "grids.json").read_text()))
     for name, cases in models.items():
@@ -117,7 +117,7 @@ def mae_leaderboard() -> str:
     if not shared:
         raise ValueError("No complete cases shared across methods")
     lines = [
-        f"Step-wise v1.1 · {len(shared)} shared cases × 8 turns",
+        f"Step-wise · archived MAE · {len(shared)} shared cases × 8 turns",
         "",
         "| Model | mae | mae_full | Available pairs |",
         "|:---|---:|---:|---:|",
@@ -131,21 +131,24 @@ def mae_leaderboard() -> str:
 
 
 def dataset(args: argparse.Namespace) -> list:
-    root = args.data
-    if args.hf_repo:
+    root = args.data or ROOT.parent / "hf"
+    relative = Path("benchmark") / "step_wise"
+    if args.hf_repo or (args.data is None and not (root / relative / "metadata.jsonl").exists()):
         from huggingface_hub import snapshot_download
 
         root = Path(
             snapshot_download(
-                args.hf_repo, repo_type="dataset", allow_patterns="step_wise/*"
+                args.hf_repo or "houyuanchen/MTEdit",
+                repo_type="dataset",
+                allow_patterns=f"{relative.as_posix()}/*",
             )
         )
-    base = root / "step_wise"
+    base = root / relative
     if not (base / "metadata.jsonl").exists():
         raise SystemExit("Provide --data PATH_TO_DATASET or --hf-repo OWNER/DATASET")
     raw = (base / "metadata.jsonl").read_bytes()
     if digest(raw) != (ROOT / "metadata.sha256").read_text().strip():
-        raise ValueError("Dataset version mismatch")
+        raise ValueError("Manifest checksum mismatch. Use the dataset with both Detailed and Short prompts.")
     cases = [json.loads(line) for line in raw.splitlines()]
     for case in cases:
         image = base / case["file_name"]
@@ -173,6 +176,14 @@ def write_report(path: Path, summary: dict, details: dict) -> None:
 
 
 def evaluate(args: argparse.Namespace, cases: list) -> None:
+    field = "instructions" if args.variant == "detailed" else "short_instructions"
+    marker = args.outputs / ".mtedit" / "variant"
+    if marker.exists() and marker.read_text().strip() != args.variant:
+        raise ValueError("Prompt variant mismatch. Use a separate --outputs directory for each variant.")
+    if args.editor and not marker.exists():
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        with marker.open("x") as f:
+            print(args.variant, file=f)
     grids = json.loads((ROOT / "grids.json").read_text())
     metrics = METRICS_BY_MODE[args.metrics]
     compute_mae = "mae" in metrics and not args.check
@@ -188,7 +199,7 @@ def evaluate(args: argparse.Namespace, cases: list) -> None:
         size = tuple(grids[case["id"]])
         if compute_mae:
             prior_rgb = load_rgb(seed, size)
-        for i, prompt in enumerate(case["instructions"], 1):
+        for i, prompt in enumerate(case[field], 1):
             files = [folder / f"{i}.{ext}" for ext in ("png", "jpg", "jpeg", "webp")]
             existing = [p for p in files if p.exists()]
             if not existing and args.editor:
@@ -228,7 +239,9 @@ def evaluate(args: argparse.Namespace, cases: list) -> None:
         "metrics": args.metrics,
         "protocol": PROTOCOL,
         "benchmark": "step_wise",
-        "version": "1.1",
+        "variant": args.variant,
+        "judge_variant": "short",
+        "metadata_sha256": (ROOT / "metadata.sha256").read_text().strip(),
     }
     details = {"canvas_size_wh": {c["id"]: canvas_size(c["seed"]) for c in cases}}
     if compute_mae:
@@ -269,7 +282,7 @@ def evaluate(args: argparse.Namespace, cases: list) -> None:
         turns = []
         for i, prediction in enumerate(predictions, 1):
             current = image_url(prediction, size_wh)
-            history = case["instructions"][:i]
+            history = case["short_instructions"][:i]
             turns.append(
                 [
                     judge(m, [ref, current], history, cache / f"{i}-{m}.json")
@@ -307,9 +320,13 @@ def main() -> None:
         help="Replay both tables, verify data, evaluate predictions or score MAE locally",
     )
     source = parser.add_mutually_exclusive_group()
-    source.add_argument("--data", type=Path, default=ROOT.parent / "hf")
-    source.add_argument("--hf-repo", help="Hugging Face dataset ID")
+    source.add_argument("--data", type=Path, help="Local dataset root containing benchmark/step_wise/")
+    source.add_argument("--hf-repo", help="Hugging Face dataset ID (default: houyuanchen/MTEdit when ../hf is unavailable)")
     parser.add_argument("--outputs", type=Path, default=Path("predictions"))
+    parser.add_argument(
+        "--variant", choices=("detailed", "short"), default="detailed",
+        help="Generation prompts (default: detailed). IF and CC always use short prompts.",
+    )
     parser.add_argument("--editor", help="Executable taking INPUT PROMPT OUTPUT")
     parser.add_argument(
         "--check", action="store_true", help="Validate only, without scoring"
@@ -338,7 +355,7 @@ def main() -> None:
         print(mae_leaderboard())
         return
     cases = dataset(args)
-    print("Verified 100 seed images and the annotation manifest")
+    print("Verified 100 seed images and 800 Detailed / Short prompt pairs")
     if args.command == "verify":
         return
     if (
