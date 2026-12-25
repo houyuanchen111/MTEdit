@@ -1,0 +1,11 @@
+-r requirements.txt
+torch>=2.6
+torchvision>=0.21
+transformers>=5.0,<6
+qwen-vl-utils==0.0.14
+accelerate>=1.0
+safetensors
+einops
+opencv-python-headless
+joblib
+scikit-learn==1.7.2
