@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="#">Project Page</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://houyuanchen111.github.io/mtedit.github.io/">Project Page</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://arxiv.org/abs/2610.23751">arXiv</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://openreview.net/forum?id=qd37WgGvOq">OpenReview</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://huggingface.co/datasets/houyuanchen/MTEdit">Hugging Face Dataset</a></strong>
@@ -19,7 +19,7 @@
 
 ## News
 
-**2026-12-26** &nbsp; · &nbsp; We released **[MTEdit Step-wise results for 20 models](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise)** on Hugging Face. Download generated images and per-turn scores for the [Detailed](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise/detailed) and [Short](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise/short) prompt variants.
+**2026-12-26** &nbsp; · &nbsp; We released **[Step-wise results](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise)** for 20 models. Explore the [leaderboard](https://houyuanchen111.github.io/mtedit.github.io/#leaderboard) or [compare two models side by side](https://houyuanchen111.github.io/mtedit.github.io/#compare) across eight turns on three examples. Download the generated images and per-turn scores from Hugging Face for both [Detailed](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise/detailed) and [Short](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise/short) prompts.
 
 **2026-12-25** &nbsp; · &nbsp; We released the **[MTEdit Step-wise Sub-bench](https://huggingface.co/datasets/houyuanchen/MTEdit/viewer/step_wise/test)** and its **[evaluation code](mtedit.py)**. Each of the 100 starting images comes with eight edits in both Detailed and Short form. The [evaluation guide](#evaluate-your-model) covers all 800 edits, including the [judge prompts and scoring rules](#scoring).
 
