@@ -19,6 +19,8 @@
 
 ## News
 
+**2026-12-26** &nbsp; · &nbsp; We released **[MTEdit Step-wise results for 20 models](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise)** on Hugging Face. Download generated images and per-turn scores for the [Detailed](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise/detailed) and [Short](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise/short) prompt variants.
+
 **2026-12-25** &nbsp; · &nbsp; We released the **[MTEdit Step-wise Sub-bench](https://huggingface.co/datasets/houyuanchen/MTEdit/viewer/step_wise/test)** and its **[evaluation code](mtedit.py)**. Each of the 100 starting images comes with eight edits in both Detailed and Short form. The [evaluation guide](#evaluate-your-model) covers all 800 edits, including the [judge prompts and scoring rules](#scoring).
 
 ## Overview
