@@ -13,7 +13,6 @@
 <p align="center">
   <strong><a href="https://houyuanchen111.github.io/mtedit.github.io/">Project Page</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://arxiv.org/abs/2610.23751">arXiv</a></strong> &nbsp; · &nbsp;
-  <strong><a href="https://openreview.net/forum?id=qd37WgGvOq">OpenReview</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://huggingface.co/collections/houyuanchen/mtedit-6b334fc8c3ba1867c96c094c">Hugging Face</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://huggingface.co/houyuanchen/Qwen-Image-Edit-MT">Model</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://huggingface.co/datasets/houyuanchen/MTEdit-Bench">MTEdit-Bench</a></strong>
