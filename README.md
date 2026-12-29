@@ -14,14 +14,14 @@
   <strong><a href="https://houyuanchen111.github.io/mtedit.github.io/">Project Page</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://arxiv.org/abs/2610.23751">arXiv</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://openreview.net/forum?id=qd37WgGvOq">OpenReview</a></strong> &nbsp; · &nbsp;
-  <strong><a href="https://huggingface.co/datasets/houyuanchen/MTEdit">Hugging Face Dataset</a></strong>
+  <strong><a href="https://huggingface.co/datasets/houyuanchen/MTEdit-Bench">MTEdit-Bench on Hugging Face</a></strong>
 </p>
 
 ## News
 
-**2026-12-26** &nbsp; · &nbsp; We released **[Step-wise results](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise)** for 20 models. Explore the [leaderboard](https://houyuanchen111.github.io/mtedit.github.io/#leaderboard) or [compare two models side by side](https://houyuanchen111.github.io/mtedit.github.io/#compare) across eight turns on three examples. Download the generated images and per-turn scores from Hugging Face for both [Detailed](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise/detailed) and [Short](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/results/step_wise/short) prompts.
+**2026-12-26** &nbsp; · &nbsp; We released **[Step-wise results](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise)** for 20 models. Explore the [leaderboard](https://houyuanchen111.github.io/mtedit.github.io/#leaderboard) or [compare two models side by side](https://houyuanchen111.github.io/mtedit.github.io/#compare) across eight turns on three examples. Download the generated images and per-turn scores from Hugging Face for both [Detailed](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise/detailed) and [Short](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise/short) prompts.
 
-**2026-12-25** &nbsp; · &nbsp; We released the **[MTEdit Step-wise Sub-bench](https://huggingface.co/datasets/houyuanchen/MTEdit/viewer/step_wise/test)** and its **[evaluation code](mtedit.py)**. Each of the 100 starting images comes with eight edits in both Detailed and Short form. The [evaluation guide](#evaluate-your-model) covers all 800 edits, including the [judge prompts and scoring rules](#scoring).
+**2026-12-25** &nbsp; · &nbsp; We released the **[MTEdit Step-wise Sub-bench](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/viewer/step_wise/test)** and its **[evaluation code](mtedit.py)**. Each of the 100 starting images comes with eight edits in both Detailed and Short form. The [evaluation guide](#evaluate-your-model) covers all 800 edits, including the [judge prompts and scoring rules](#scoring).
 
 ## Overview
 
@@ -31,7 +31,7 @@ We used this approach to build **MTEdit**, a dataset of 500,000 trajectories spa
 
 ## MTEdit Step-wise Sub-bench
 
-[Preview all 100 cases](https://huggingface.co/datasets/houyuanchen/MTEdit/viewer/step_wise/test) · [Download images and prompts](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/benchmark/step_wise)
+[Preview all 100 cases](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/viewer/step_wise/test) · [Download images and prompts](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/benchmark/step_wise)
 
 **Can an editor change the kitten’s fur on turn eight and keep the teal collar from turn one?**
 
@@ -66,7 +66,7 @@ Case `case-011`. Captions summarize the original instructions. Open any image fo
 
 Give your coding agent the [evaluation instructions](AGENTS.md) and the path to your predictions. You can paste this request after replacing the prediction path.
 
-> Read AGENTS.md and evaluate my predictions at `predictions/my-model` on the MTEdit Step-wise Sub-bench using Detailed prompts. Use `--hf-repo houyuanchen/MTEdit`. Validate all 800 predictions. Run MAE, DRS and Pixel locally on one GPU. Use Qwen3.5-Plus for IF and CC if I have authorized the judge endpoint. Check one case before running the full split. Return the scores, coverage, settings and report path.
+> Read AGENTS.md and evaluate my predictions at `predictions/my-model` on the MTEdit Step-wise Sub-bench using Detailed prompts. Use `--hf-repo houyuanchen/MTEdit-Bench`. Validate all 800 predictions. Run MAE, DRS and Pixel locally on one GPU. Use Qwen3.5-Plus for IF and CC if I have authorized the judge endpoint. Check one case before running the full split. Return the scores, coverage, settings and report path.
 
 To generate predictions, give the agent your editor command or model entry point and a fresh output directory. The [adapter example](example_editor.py) shows how the runner passes each image and instruction.
 
@@ -74,7 +74,7 @@ To generate predictions, give the agent your editor command or model entry point
 
 Run the following commands from the repository root with Python 3.10 or later.
 
-**Try one eight-turn case.** The runner uses `../hf/benchmark/step_wise/` if present. Otherwise it downloads only the [Step-wise files](https://huggingface.co/datasets/houyuanchen/MTEdit/tree/main/benchmark/step_wise) from Hugging Face. Each record contains a starting image and two sets of eight English instructions. [uv](https://docs.astral.sh/uv/) installs the script dependencies automatically.
+**Try one eight-turn case.** The runner uses `../hf/benchmark/step_wise/` if present. Otherwise it downloads only the [Step-wise files](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/benchmark/step_wise) from Hugging Face. Each record contains a starting image and two sets of eight English instructions. [uv](https://docs.astral.sh/uv/) installs the script dependencies automatically.
 
 ```bash
 uv run mtedit.py eval --editor example_editor.py --outputs predictions/demo --limit 1 --check
@@ -91,7 +91,7 @@ Install once with `python -m pip install -r requirements.txt` and replace `uv ru
 python mtedit.py verify --data ../hf
 ```
 
-The runner checks the manifest and all 100 seed hashes even for a one-case run. If verification fails, check for Git LFS pointers or a modified metadata file. Use `--hf-repo houyuanchen/MTEdit` in place of `--data ../hf` to explicitly select the published dataset.
+The runner checks the manifest and all 100 seed hashes even for a one-case run. If verification fails, check for Git LFS pointers or a modified metadata file. Use `--hf-repo houyuanchen/MTEdit-Bench` in place of `--data ../hf` to explicitly select the published dataset.
 
 </details>
 

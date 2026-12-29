@@ -138,7 +138,7 @@ def dataset(args: argparse.Namespace) -> list:
 
         root = Path(
             snapshot_download(
-                args.hf_repo or "houyuanchen/MTEdit",
+                args.hf_repo or "houyuanchen/MTEdit-Bench",
                 repo_type="dataset",
                 allow_patterns=f"{relative.as_posix()}/*",
             )
@@ -321,7 +321,7 @@ def main() -> None:
     )
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--data", type=Path, help="Local dataset root containing benchmark/step_wise/")
-    source.add_argument("--hf-repo", help="Hugging Face dataset ID (default: houyuanchen/MTEdit when ../hf is unavailable)")
+    source.add_argument("--hf-repo", help="Hugging Face dataset ID (default: houyuanchen/MTEdit-Bench when ../hf is unavailable)")
     parser.add_argument("--outputs", type=Path, default=Path("predictions"))
     parser.add_argument(
         "--variant", choices=("detailed", "short"), default="detailed",

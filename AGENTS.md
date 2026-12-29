@@ -6,7 +6,7 @@ Running it without arguments only replays the historical tables.
 
 ## 1. Find the inputs
 
-- Use `../hf` when it contains `benchmark/step_wise/metadata.jsonl` and 100 JPEGs. Otherwise the runner downloads just this sub-bench from `houyuanchen/MTEdit`. For a custom checkout use `--data PATH`. For a different Hub ID use `--hf-repo OWNER/DATASET`.
+- Use `../hf` when it contains `benchmark/step_wise/metadata.jsonl` and 100 JPEGs. Otherwise the runner downloads just this sub-bench from `houyuanchen/MTEdit-Bench`. For a custom checkout use `--data PATH`. For a different Hub ID use `--hf-repo OWNER/DATASET`.
 - Locate the user's prediction directory or editor adapter. Reuse predictions when available. Keep each checkpoint and generation configuration in a separate directory.
 - If the model location is missing, check the user's workspace and instructions first. Ask for the missing path or dataset ID if needed. The bundled scores and example images are for reference.
 
@@ -14,7 +14,7 @@ Use Python 3.10+ in an isolated environment. For CPU-only workflows with uv, rep
 
 ```bash
 python -m pip install -r requirements.txt
-DATA="houyuanchen/MTEdit"
+DATA="houyuanchen/MTEdit-Bench"
 OUT="predictions/my-model"
 python mtedit.py verify --hf-repo "$DATA"
 ```
