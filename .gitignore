@@ -4,3 +4,10 @@ __pycache__/
 .ruff_cache/
 predictions/
 .DS_Store
+models/
+outputs/
+*.safetensors
+*.pt
+*.pth
+.env.*
+.cache/

@@ -14,10 +14,18 @@
   <strong><a href="https://houyuanchen111.github.io/mtedit.github.io/">Project Page</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://arxiv.org/abs/2610.23751">arXiv</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://openreview.net/forum?id=qd37WgGvOq">OpenReview</a></strong> &nbsp; · &nbsp;
-  <strong><a href="https://huggingface.co/datasets/houyuanchen/MTEdit-Bench">MTEdit-Bench on Hugging Face</a></strong>
+  <strong><a href="https://huggingface.co/collections/houyuanchen/mtedit-6b334fc8c3ba1867c96c094c">Hugging Face</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://huggingface.co/houyuanchen/Qwen-Image-Edit-MT">Model</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://huggingface.co/datasets/houyuanchen/MTEdit-Bench">MTEdit-Bench</a></strong>
+</p>
+
+<p align="center">
+  <a href="#qwen-image-edit-mt">Run the model</a> · <a href="#evaluate-your-model">Evaluate an editor</a> · <a href="AGENTS.md">Agent guide</a> · <a href="#citation">Citation</a>
 </p>
 
 ## News
+
+**2026-12-29** &nbsp; · &nbsp; [Qwen-Image-Edit-MT weights](https://huggingface.co/houyuanchen/Qwen-Image-Edit-MT) and [multi-turn inference code](#inference) are available. Try the [three-edit example](examples/kitten.json) on a single GPU.
 
 **2026-12-26** &nbsp; · &nbsp; We released **[Step-wise results](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise)** for 20 models. Explore the [leaderboard](https://houyuanchen111.github.io/mtedit.github.io/#leaderboard) or [compare two models side by side](https://houyuanchen111.github.io/mtedit.github.io/#compare) across eight turns on three examples. Download the generated images and per-turn scores from Hugging Face for both [Detailed](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise/detailed) and [Short](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise/short) prompts.
 
@@ -27,7 +35,104 @@
 
 An editor can follow every new request and still lose details from earlier turns. When we generate training examples one edit at a time, each mistake becomes part of the next input. Our **packed trajectory canvas (PTC)** method generates several stages of an edit together on one canvas. We then separate the panels into an ordered sequence of training examples.
 
-We used this approach to build **MTEdit**, a dataset of 500,000 trajectories spanning 2.69 million edits, and trained **Qwen-Image-MTEdit** on these sequences. The [paper](https://arxiv.org/abs/2610.23751) introduces **MTEdit-Bench** for both step-wise edits and requests that depend on earlier turns. This release covers the step-wise task.
+We used this approach to build **MTEdit**, a dataset of 500,000 trajectories spanning 2.69 million edits, and trained **Qwen-Image-Edit-MT** on these sequences. The [paper](https://arxiv.org/abs/2610.23751) introduces **MTEdit-Bench** for both step-wise edits and requests that depend on earlier turns. The public evaluation code covers the Step-wise Sub-bench.
+
+## Qwen-Image-Edit-MT
+
+[Download the weights](https://huggingface.co/houyuanchen/Qwen-Image-Edit-MT) · [Installation](#installation) · [Run an edit](#inference) · [Generate benchmark predictions](#generate-step-wise-predictions)
+
+Qwen-Image-Edit-MT adapts [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) for sequential editing. Give it one image and a list of edits. Each turn uses the latest image and an attention cache of earlier images and instructions. The model never sees the next instruction in advance.
+
+[![Source image and three edits to the kitten’s collar, bell and surroundings](./examples/kitten.webp)](./examples/kitten.webp)
+
+*Left to right, the original image, a teal collar, a silver bell and a red ball of yarn. The gold bell disappears during the first edit, illustrating how a small detail can be lost.*
+
+### Installation
+
+We tested on Linux with Python 3.11, PyTorch 2.6.0 (CUDA 12.4), Diffusers 0.39.0 and Transformers 5.14.1. Use a dedicated environment and a BF16-capable GPU with a compatible NVIDIA driver. The runner uses PyTorch attention directly. No separate FlashAttention installation is required.
+
+**Hardware.** We used one NVIDIA H100 80 GB. The three-turn example peaked at 71–73 GiB of GPU memory with the default cache. Longer sequences can also use tens of gigabytes of host memory.
+
+```bash
+git clone https://github.com/houyuanchen111/MTEdit.git
+cd MTEdit
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -r requirements-inference.txt
+python -m pip check
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+```
+
+Run `python -m unittest test_inference test_metrics` to check the installation without a GPU or model download. The tests exercise the prompt order, cache updates, interrupted runs and scoring helpers.
+
+The first run downloads about **99 GB** into the Hugging Face cache. This includes the 81.7 GB FP32 transformer and the base model’s processor, text encoder and VAE. The runner loads weights in BF16 and skips the original base transformer. Set `HF_HOME` before running to choose a cache location. Allow extra space for the environment and outputs.
+
+### Inference
+
+**Reproduce the preview.** The [instructions](examples/kitten.json) are the first three Short prompts from Step-wise case 011.
+
+```bash
+python inference.py --image assets/case-011.jpg --prompts examples/kitten.json --output predictions/kitten
+```
+
+Open the numbered PNGs in `predictions/kitten/` in order. Use a new output directory for each run. Small differences are possible across GPUs and software versions.
+
+**Try your own image.** Pass one `--prompt` for a single edit, or repeat it for multiple turns. Keep all edits for one image in the same invocation so the model retains its history.
+
+```bash
+python inference.py --image assets/case-011.jpg \
+  --prompt "Change the collar to a woven teal collar." \
+  --prompt "Add a silver bell to it." \
+  --output predictions/collar
+```
+
+<details>
+<summary>Local weights, generation settings and Python interface</summary>
+
+For offline inference, point `--model` at the directory containing `transformer/` and `--base` at the directory containing `processor/`, `text_encoder/` and `vae/`.
+
+```bash
+python inference.py --offline --model ./models/Qwen-Image-Edit-MT --base ./models/Qwen-Image-Edit-2511 \
+  --image assets/case-011.jpg --prompts examples/kitten.json --output predictions/offline
+```
+
+The runner resizes and center-crops the input to about one megapixel on a 32-pixel grid. The defaults are `--steps 40`, `--guidance 3` and `--seed 42`. A single generator supplies fresh noise at each turn. The Euler schedule uses shift 3. Single-turn guidance encodes an empty instruction. Multi-turn guidance zeroes the text embeddings across the trajectory, so the first output can differ between the two modes.
+
+The KV cache grows with the edit history. `--cache auto` keeps the first parts of the history on the GPU and spills additional entries to host memory when the cache budget is reached. Use `--cache cpu` to keep the full history in host memory. Model weights and computation stay on the GPU.
+
+To reuse the loaded weights across images, call `edit` once per image. Each call resets the cache. The example below saves one PNG per turn in the current directory.
+
+```python
+from PIL import Image
+from mtedit_pipeline import MTEditPipeline
+
+editor = MTEditPipeline()
+edits = ["Make the collar teal.", "Add a silver bell to it."]
+with Image.open("assets/case-011.jpg") as image:
+    for turn, result in enumerate(editor.edit(image, edits), 1):
+        result.save(f"edit-{turn}.png")
+```
+
+</details>
+
+### Generate Step-wise predictions
+
+Run a complete eight-turn case before scaling up. The first command generates predictions with full history. The second checks the files without calling a judge.
+
+```bash
+python inference.py --step-wise --limit 1 --output predictions/mt-smoke
+python mtedit.py eval --outputs predictions/mt-smoke --limit 1 --check
+```
+
+Expect `Validated 8 predictions`. To extend the same run to all 100 cases, remove `--limit 1` and add `--resume` to the generation command. Completed cases are reused. Interrupted cases restart from their seed images. Keep the same weights, paths and settings.
+
+```bash
+python inference.py --step-wise --output predictions/mt-smoke --resume
+python mtedit.py eval --outputs predictions/mt-smoke --check
+```
+
+Detailed is the default. For Short, use a fresh output folder and pass `--variant short` to both generation and evaluation commands. For a local dataset, pass `--data PATH_TO_DATASET` to both commands. See [evaluation](#evaluate-your-model) for scoring.
 
 ## MTEdit Step-wise Sub-bench
 
@@ -229,6 +334,10 @@ For each pixel, average the three absolute channel differences. Keep the smalles
 The archive uses `displacement_px` for Pixel. The failure rule affects IF and CC only.
 
 </details>
+
+## License
+
+The [Qwen-Image-Edit-MT checkpoint](https://huggingface.co/houyuanchen/Qwen-Image-Edit-MT) and the inference code in [inference.py](inference.py), [mtedit_pipeline.py](mtedit_pipeline.py), [mtedit_attention.py](mtedit_attention.py) and [test_inference.py](test_inference.py) are licensed under [Apache 2.0](licenses/Apache-2.0.txt). This grant covers those files and weights only. The benchmark, example images, third-party models and dependencies retain their respective terms.
 
 ## Citation
 
