@@ -24,6 +24,8 @@
 
 ## News
 
+**2027-01-02** &nbsp; · &nbsp; We added **Qwen-Image 3.5** to the [Step-wise leaderboard](https://houyuanchen111.github.io/mtedit.github.io/#leaderboard). The [generated images and scores](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise) cover all 100 cases for both Detailed and Short prompts. Want to see your model on the leaderboard? [Open a pull request](https://github.com/houyuanchen111/MTEdit/pulls) with a link to the model and instructions for running it. We’ll evaluate it on MTEdit-Bench.
+
 **2026-12-29** &nbsp; · &nbsp; [Qwen-Image-Edit-MT weights](https://huggingface.co/houyuanchen/Qwen-Image-Edit-MT) and [multi-turn inference code](#inference) are available. Try the [three-edit example](examples/kitten.json) on a single GPU.
 
 **2026-12-26** &nbsp; · &nbsp; We released **[Step-wise results](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise)** for 20 models. Explore the [leaderboard](https://houyuanchen111.github.io/mtedit.github.io/#leaderboard) or [compare two models side by side](https://houyuanchen111.github.io/mtedit.github.io/#compare) across eight turns on three examples. Download the generated images and per-turn scores from Hugging Face for both [Detailed](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise/detailed) and [Short](https://huggingface.co/datasets/houyuanchen/MTEdit-Bench/tree/main/results/step_wise/short) prompts.
